@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavHostController
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import com.maestro.app.navigation.Screen
@@ -58,7 +57,7 @@ private fun priorityBgColor(priority: Priority): Color = when (priority) {
 }
 
 @Composable
-fun TasksScreen(repository: MaestroRepository, navController: NavHostController) {
+fun TasksScreen(repository: MaestroRepository) {
     val vm = viewModel { TasksViewModel(repository) }
     val state by vm.state.collectAsStateWithLifecycle()
 
@@ -68,7 +67,7 @@ fun TasksScreen(repository: MaestroRepository, navController: NavHostController)
     // Single field — Tab stays on the same field (no-op)
     val focusText = remember { FocusRequester() }
 
-    AppScaffold(Screen.Tasks.route, navController, pageTitle = "Tareas", breadcrumb = "Gestión") {
+    AppScaffold(Screen.Tasks, pageTitle = "Tareas", breadcrumb = "Gestión") {
         val compact = LocalWindowWidthClass.current == WindowWidthClass.Compact
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(if (compact) 16.dp else 20.dp)) {

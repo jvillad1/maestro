@@ -31,7 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.navigation.NavHostController
+import com.maestro.app.navigation.LocalGoBack
+import com.maestro.app.navigation.LocalNavigate
 import com.maestro.app.navigation.Screen
 import com.maestro.shared.repository.MaestroRepository
 import com.maestro.app.theme.MaestroColors
@@ -99,8 +100,9 @@ private val levelObjectives = mapOf(
 private val presetColors = listOf("#C9A84C", "#B85C38", "#2D5016", "#3D6E8F", "#8B4A8B", "#4A8B6F")
 
 @Composable
-fun StudentsScreen(repository: MaestroRepository, navController: NavHostController) {
+fun StudentsScreen(repository: MaestroRepository) {
     val vm = viewModel { StudentsViewModel(repository) }
+    val navigate = LocalNavigate.current
     val state by vm.state.collectAsStateWithLifecycle()
 
     var searchQuery by remember { mutableStateOf("") }
@@ -125,7 +127,7 @@ fun StudentsScreen(repository: MaestroRepository, navController: NavHostControll
         else state.students.filter { it.name.contains(searchQuery, ignoreCase = true) }
     }
 
-    AppScaffold(Screen.Students.route, navController, pageTitle = "Estudiantes", breadcrumb = "Gestión", subtitle = "${state.students.size} activos") {
+    AppScaffold(Screen.Students, pageTitle = "Estudiantes", breadcrumb = "Gestión", subtitle = "${state.students.size} activos") {
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 20.dp)) {
                 // Toolbar
@@ -218,7 +220,7 @@ fun StudentsScreen(repository: MaestroRepository, navController: NavHostControll
                                 items(visibleStudents) { student ->
                                     StudentTableRow(
                                         student = student,
-                                        onClick = { navController.navigate(Screen.StudentDetail.route(student.id)) }
+                                        onClick = { navigate(Screen.StudentDetail(student.id)) }
                                     )
                                     HorizontalDivider(color = MaestroColors.LightGold.copy(alpha = 0.6f))
                                 }
@@ -439,16 +441,17 @@ private fun StudentTableRow(student: Student, onClick: () -> Unit) {
 }
 
 @Composable
-fun StudentDetailScreen(studentId: String, repository: MaestroRepository, navController: NavHostController) {
+fun StudentDetailScreen(studentId: String, repository: MaestroRepository) {
     val vm = viewModel { StudentDetailViewModel(repository) }
+    val goBack = LocalGoBack.current
     val state by vm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(studentId) { vm.load(studentId) }
 
-    AppScaffold(Screen.StudentDetail.route, navController, pageTitle = "Detalle", breadcrumb = "Estudiantes") {
+    AppScaffold(Screen.StudentDetail, pageTitle = "Detalle", breadcrumb = "Estudiantes") {
         val compact = LocalWindowWidthClass.current == WindowWidthClass.Compact
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
-            TextButton(onClick = { navController.popBackStack() }) {
+            TextButton(onClick = goBack) {
                 Text("‹ Volver a Estudiantes", color = MaestroColors.Terra)
             }
 

@@ -1,5 +1,6 @@
 package com.maestro.app.ui.events
 
+import com.maestro.shared.time.todayIsoDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -25,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavHostController
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Event
 import com.maestro.app.navigation.Screen
@@ -36,7 +36,6 @@ import com.maestro.app.ui.components.LocalWindowWidthClass
 import com.maestro.app.ui.components.ScreenHeader
 import com.maestro.app.ui.components.WindowWidthClass
 import com.maestro.app.ui.components.EmptyState
-import com.maestro.app.ui.dashboard.getCurrentDate
 import com.maestro.shared.model.Event
 import com.maestro.shared.model.EventType
 import com.maestro.shared.util.isValidIsoDate
@@ -68,10 +67,10 @@ private fun extractMonthName(date: String): String {
 }
 
 @Composable
-fun EventsScreen(repository: MaestroRepository, navController: NavHostController) {
+fun EventsScreen(repository: MaestroRepository) {
     val vm = viewModel { EventsViewModel(repository) }
     val state by vm.state.collectAsStateWithLifecycle()
-    val today = remember { getCurrentDate() }
+    val today = remember { todayIsoDate() }
 
     var titleInput by remember { mutableStateOf("") }
     var dateInput by remember { mutableStateOf("") }
@@ -83,7 +82,7 @@ fun EventsScreen(repository: MaestroRepository, navController: NavHostController
     val focusDate = remember { FocusRequester() }
     val focusDescription = remember { FocusRequester() }
 
-    AppScaffold(Screen.Events.route, navController, pageTitle = "Agenda", breadcrumb = "Agenda") {
+    AppScaffold(Screen.Events, pageTitle = "Agenda", breadcrumb = "Agenda") {
         val compact = LocalWindowWidthClass.current == WindowWidthClass.Compact
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.fillMaxSize().padding(if (compact) 16.dp else 20.dp)) {

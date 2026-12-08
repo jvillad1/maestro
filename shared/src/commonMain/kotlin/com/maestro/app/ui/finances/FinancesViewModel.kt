@@ -1,12 +1,12 @@
 package com.maestro.app.ui.finances
 
+import com.maestro.shared.time.currentMonth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maestro.app.dev.USE_MOCK
 import com.maestro.app.dev.mockClasses
 import com.maestro.app.dev.mockStudents
 import com.maestro.shared.repository.MaestroRepository
-import com.maestro.app.ui.dashboard.getCurrentMonth
 import com.maestro.shared.model.Attendance
 import com.maestro.shared.model.ClassEntry
 import com.maestro.shared.model.Student
@@ -63,9 +63,9 @@ class FinancesViewModel(private val repository: MaestroRepository) : ViewModel()
     val state: StateFlow<FinancesState> = _state
 
     /** No tiene sentido reportar meses que aún no ocurrieron. */
-    val canGoForward: Boolean get() = _state.value.selectedMonth < getCurrentMonth()
+    val canGoForward: Boolean get() = _state.value.selectedMonth < currentMonth()
 
-    init { load(getCurrentMonth()) }
+    init { load(currentMonth()) }
 
     fun previousMonth() = load(shiftMonth(_state.value.selectedMonth, -1))
 
@@ -73,7 +73,7 @@ class FinancesViewModel(private val repository: MaestroRepository) : ViewModel()
         if (canGoForward) load(shiftMonth(_state.value.selectedMonth, 1))
     }
 
-    fun load(month: String = _state.value.selectedMonth.ifBlank { getCurrentMonth() }) {
+    fun load(month: String = _state.value.selectedMonth.ifBlank { currentMonth() }) {
         viewModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null, selectedMonth = month)
             if (USE_MOCK) {

@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
 import com.maestro.app.navigation.Screen
 import com.maestro.app.theme.MaestroColors
 import com.maestro.app.ui.components.AppScaffold
@@ -39,8 +38,8 @@ val LEVEL_GUIDE_DATA = listOf(
 )
 
 @Composable
-fun GuideScreen(navController: NavHostController) {
-    AppScaffold(Screen.Guide.route, navController, pageTitle = "Guía", breadcrumb = "Ayuda") {
+fun GuideScreen() {
+    AppScaffold(Screen.Guide, pageTitle = "Guía", breadcrumb = "Ayuda") {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)

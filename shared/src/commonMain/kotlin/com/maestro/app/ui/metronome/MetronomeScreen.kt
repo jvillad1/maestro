@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
 import com.maestro.app.audio.AudioPlayer
 import com.maestro.app.navigation.Screen
 import com.maestro.app.theme.MaestroColors
@@ -18,7 +17,7 @@ import com.maestro.app.ui.components.AppScaffold
 import kotlinx.coroutines.delay
 
 @Composable
-fun MetronomeScreen(navController: NavHostController) {
+fun MetronomeScreen() {
     var bpm by remember { mutableStateOf(80f) }
     var isPlaying by remember { mutableStateOf(false) }
     var beat by remember { mutableStateOf(0) }
@@ -35,7 +34,7 @@ fun MetronomeScreen(navController: NavHostController) {
         }
     }
 
-    AppScaffold(Screen.Metronome.route, navController, pageTitle = "Metrónomo", breadcrumb = "Herramientas") {
+    AppScaffold(Screen.Metronome, pageTitle = "Metrónomo", breadcrumb = "Herramientas") {
         Column(
             modifier = Modifier.fillMaxSize().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

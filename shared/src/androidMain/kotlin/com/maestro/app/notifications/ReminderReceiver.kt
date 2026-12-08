@@ -10,7 +10,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.maestro.app.AppContextHolder
-import com.maestro.app.auth.TokenStorage
+import com.maestro.app.data.SessionManager
 import com.maestro.shared.db.MaestroDatabase
 import com.maestro.shared.db.createAndroidDriver
 import java.text.SimpleDateFormat
@@ -78,7 +78,7 @@ class BootReceiver : BroadcastReceiver() {
 }
 
 private fun todayStudentNames(context: Context, today: String): List<String> = try {
-    val userId = TokenStorage().getUserId()
+    val userId = SessionManager.userId
     if (userId == null) emptyList()
     else {
         val db = MaestroDatabase(createAndroidDriver(context))

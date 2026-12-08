@@ -30,6 +30,9 @@ jobs:
       - name: Tests de server y core
         run: ./gradlew :server:test :core:jvmTest
 
+      - name: Tests de shared (navegación)
+        run: ./gradlew :shared:testDebugUnitTest
+
       - name: Compilar cliente wasm
         run: ./gradlew :shared:compileKotlinWasmJs
 
@@ -44,3 +47,4 @@ jobs:
           path: |
             server/build/reports/tests/
             core/build/reports/tests/
+            shared/build/reports/tests/
