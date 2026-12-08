@@ -23,14 +23,20 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
-import com.maestro.app.auth.TokenStorage
+import com.maestro.app.data.SessionManager
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
 import com.maestro.app.dev.USE_MOCK
+import com.maestro.app.navigation.LocalNavigate
 import com.maestro.app.navigation.Screen
 import com.maestro.app.theme.MaestroColors
 import com.maestro.app.theme.frauncesFamily
 
-data class NavTab(val screen: Screen, val label: String, val icon: ImageVector)
+data class NavTab(val screen: Screen, val label: String, val icon: ImageVector) {
+    /** La pestaña de Estudiantes sigue marcada en el detalle de un estudiante. */
+    fun isSelected(current: Screen): Boolean =
+        current == screen || (screen == Screen.Students && current is Screen.StudentDetail)
+}
 
 val navTabs = listOf(
     NavTab(Screen.Dashboard,  "Inicio",      Icons.Default.Home),
@@ -68,11 +74,11 @@ private fun InitialsAvatar(name: String, size: Int = 36, bgColor: Color = Maestr
 
 @Composable
 fun MaestroSidebar(
-    currentRoute: String,
-    navController: NavHostController,
+    currentScreen: Screen,
     userName: String = "",
     onLogout: () -> Unit = {}
 ) {
+    val navigate = LocalNavigate.current
     Column(
         modifier = Modifier
             .width(248.dp)
@@ -121,10 +127,9 @@ fun MaestroSidebar(
 
                 // Nav items
                 navTabs.forEach { tab ->
-                    val selected = currentRoute == tab.screen.route ||
-                        (tab.screen == Screen.Students && currentRoute.startsWith("student"))
+                    val selected = tab.isSelected(currentScreen)
                     SidebarNavItem(tab = tab, selected = selected) {
-                        navController.navigate(tab.screen.route) { launchSingleTop = true }
+                        navigate(tab.screen)
                     }
                 }
 
@@ -423,32 +428,21 @@ fun MaestroCompactHeader(
     }
 }
 
-// Date helpers — pure Kotlin, no java.time
-private fun dayOfWeek(year: Int, month: Int, day: Int): Int {
-    val m = if (month <= 2) month + 12 else month
-    val y = if (month <= 2) year - 1 else year
-    val k = y % 100; val j = y / 100
-    val h = (day + (13 * (m + 1)) / 5 + k + k / 4 + j / 4 - 2 * j) % 7
-    return ((h + 5) % 7 + 7) % 7  // 0=Mon … 6=Sun
-}
-
+/** «LUNES · 8 DICIEMBRE» a partir de «2026-12-08». Una fecha que no se entiende da "". */
 fun formatHeaderDate(isoDate: String): String {
-    val parts = isoDate.split("-")
-    val year = parts.getOrNull(0)?.toIntOrNull() ?: return ""
-    val month = parts.getOrNull(1)?.toIntOrNull() ?: return ""
-    val day = parts.getOrNull(2)?.toIntOrNull() ?: return ""
+    val date = runCatching { LocalDate.parse(isoDate) }.getOrNull() ?: return ""
     val dayNames = listOf("LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES", "SÁBADO", "DOMINGO")
     val monthNames = listOf("ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
         "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE")
-    val dayName = dayNames.getOrElse(dayOfWeek(year, month, day)) { "LUNES" }
-    val monthName = monthNames.getOrElse(month - 1) { "?" }
-    return "$dayName · $day $monthName"
+    // `isoDayNumber`: 1 = lunes … 7 = domingo.
+    val dayName = dayNames[date.dayOfWeek.isoDayNumber - 1]
+    val monthName = monthNames[date.monthNumber - 1]
+    return "$dayName · ${date.dayOfMonth} $monthName"
 }
 
 @Composable
 fun AppScaffold(
-    currentRoute: String,
-    navController: NavHostController,
+    currentScreen: Screen,
     pageTitle: String = "",
     breadcrumb: String = "",
     subtitle: String = "",
@@ -457,10 +451,10 @@ fun AppScaffold(
     dashboardHeader: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    val tokenStorage = remember { TokenStorage() }
+    val navigate = LocalNavigate.current
     val onLogout: () -> Unit = {
-        tokenStorage.clearSession()
-        navController.navigate(Screen.Auth.route) { popUpTo(0) }
+        SessionManager.clear()
+        navigate(Screen.Auth)
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -476,11 +470,11 @@ fun AppScaffold(
                         MaestroCompactHeader(pageTitle, breadcrumb, subtitle)
                     }
                     Box(modifier = Modifier.weight(1f)) { content() }
-                    MaestroBottomBar(currentRoute, navController, onLogout)
+                    MaestroBottomBar(currentScreen, onLogout)
                 }
             } else {
                 Row(modifier = Modifier.fillMaxSize()) {
-                    MaestroSidebar(currentRoute, navController, userName, onLogout)
+                    MaestroSidebar(currentScreen, userName, onLogout)
 
                     Column(
                         modifier = Modifier

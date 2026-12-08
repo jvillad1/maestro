@@ -18,14 +18,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.maestro.app.auth.TokenStorage
-import com.maestro.app.network.ApiClient
 import com.maestro.app.theme.MaestroColors
+import com.maestro.shared.repository.MaestroRepositoryImpl
 import com.maestro.shared.util.isValidEmail
 
 @Composable
-fun AuthScreen(apiClient: ApiClient, tokenStorage: TokenStorage, onSuccess: () -> Unit) {
-    val vm = viewModel { AuthViewModel(apiClient, tokenStorage) }
+fun AuthScreen(remote: MaestroRepositoryImpl, onSuccess: () -> Unit) {
+    val vm = viewModel { AuthViewModel(remote) }
     val state by vm.state.collectAsStateWithLifecycle()
 
     var email by remember { mutableStateOf("") }

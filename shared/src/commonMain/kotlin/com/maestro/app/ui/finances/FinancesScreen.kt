@@ -1,5 +1,6 @@
 package com.maestro.app.ui.finances
 
+import com.maestro.shared.time.currentMonth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,14 +20,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavHostController
 import com.maestro.app.navigation.Screen
 import com.maestro.shared.repository.MaestroRepository
 import com.maestro.app.theme.MaestroColors
 import com.maestro.app.ui.components.AppScaffold
 import com.maestro.app.ui.components.LocalWindowWidthClass
 import com.maestro.app.ui.components.WindowWidthClass
-import com.maestro.app.ui.dashboard.getCurrentMonth
 
 private fun formatCOP(amount: Long): String =
     "$${amount.toString().reversed().chunked(3).joinToString(".").reversed()}"
@@ -75,13 +74,13 @@ private fun reportText(state: FinancesState): String = buildString {
 }
 
 @Composable
-fun FinancesScreen(repository: MaestroRepository, navController: NavHostController) {
+fun FinancesScreen(repository: MaestroRepository) {
     val vm = viewModel { FinancesViewModel(repository) }
     val state by vm.state.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
 
-    AppScaffold(Screen.Finances.route, navController, pageTitle = "Finanzas", breadcrumb = "Gestión") {
+    AppScaffold(Screen.Finances, pageTitle = "Finanzas", breadcrumb = "Gestión") {
         val compact = LocalWindowWidthClass.current == WindowWidthClass.Compact
         Column(modifier = Modifier.fillMaxSize().padding(if (compact) 16.dp else 20.dp)) {
             Text(
@@ -108,7 +107,7 @@ fun FinancesScreen(repository: MaestroRepository, navController: NavHostControll
                     color = MaestroColors.Espresso,
                     fontWeight = FontWeight.SemiBold
                 )
-                val canGoForward = state.selectedMonth < getCurrentMonth()
+                val canGoForward = state.selectedMonth < currentMonth()
                 IconButton(onClick = { copied = false; vm.nextMonth() }, enabled = canGoForward) {
                     Text(
                         "›", fontSize = 24.sp, fontWeight = FontWeight.Bold,

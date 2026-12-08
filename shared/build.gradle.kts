@@ -42,19 +42,25 @@ kotlin {
             implementation(compose.ui)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)
-            implementation(libs.navigation.compose)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.multiplatform.settings)
+            implementation(libs.multiplatform.settings.no.arg)
+            implementation(libs.kotlinx.datetime)
             implementation(project(":core"))
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
         }
         androidMain.dependencies {
             implementation(libs.sqldelight.runtime)
-            implementation(libs.ktor.client.okhttp)
-            implementation(libs.datastore.preferences)
+            implementation(libs.ktor.client.android)
             implementation(libs.androidx.core.ktx)
+            // `BackHandler` del botón atrás del sistema (ver navigation/BackHandler.android.kt).
+            implementation(libs.androidx.activity.compose)
         }
         val wasmJsMain by getting {
             dependencies {

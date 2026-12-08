@@ -1,12 +1,12 @@
 package com.maestro.app.ui.classes
 
+import com.maestro.shared.time.currentMonth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maestro.app.dev.USE_MOCK
 import com.maestro.app.dev.mockClasses
 import com.maestro.app.dev.mockStudents
 import com.maestro.shared.repository.MaestroRepository
-import com.maestro.app.ui.dashboard.getCurrentMonth
 import com.maestro.shared.dto.ClassEntryRequest
 import com.maestro.shared.model.Attendance
 import com.maestro.shared.model.ClassEntry
@@ -34,7 +34,7 @@ class ClassesViewModel(private val repository: MaestroRepository) : ViewModel() 
 
     fun load() {
         viewModelScope.launch {
-            val month = getCurrentMonth()
+            val month = currentMonth()
             _state.value = _state.value.copy(isLoading = true, error = null, currentMonth = month)
             if (USE_MOCK) {
                 _state.value = _state.value.copy(

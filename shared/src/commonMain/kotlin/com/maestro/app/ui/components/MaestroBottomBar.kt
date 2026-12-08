@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
+import com.maestro.app.navigation.LocalNavigate
 import com.maestro.app.navigation.Screen
 import com.maestro.app.notifications.DailyReminder
 import com.maestro.app.theme.MaestroColors
@@ -30,12 +30,12 @@ private val overflowTabs = navTabs.drop(4)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MaestroBottomBar(
-    currentRoute: String,
-    navController: NavHostController,
+    currentScreen: Screen,
     onLogout: () -> Unit = {}
 ) {
+    val navigate = LocalNavigate.current
     var showMore by remember { mutableStateOf(false) }
-    val overflowSelected = overflowTabs.any { it.screen.route == currentRoute }
+    val overflowSelected = overflowTabs.any { it.screen == currentScreen }
 
     Column {
         HorizontalDivider(color = MaestroColors.LightGold)
@@ -48,15 +48,14 @@ fun MaestroBottomBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             primaryTabs.forEach { tab ->
-                val selected = currentRoute == tab.screen.route ||
-                    (tab.screen == Screen.Students && currentRoute.startsWith("student"))
+                val selected = tab.isSelected(currentScreen)
                 BottomBarItem(
                     label = tab.label,
                     icon = { Icon(tab.icon, contentDescription = tab.label, modifier = Modifier.size(22.dp), tint = if (selected) MaestroColors.Terra else MaestroColors.Muted) },
                     selected = selected,
                     modifier = Modifier.weight(1f)
                 ) {
-                    navController.navigate(tab.screen.route) { launchSingleTop = true }
+                    navigate(tab.screen)
                 }
             }
             BottomBarItem(
@@ -79,14 +78,14 @@ fun MaestroBottomBar(
                 Pentagram(modifier = Modifier.padding(horizontal = 4.dp))
                 Spacer(Modifier.height(10.dp))
                 overflowTabs.forEach { tab ->
-                    val selected = currentRoute == tab.screen.route
+                    val selected = tab.screen == currentScreen
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(if (selected) MaestroColors.White else Color.Transparent, RoundedCornerShape(10.dp))
                             .clickable {
                                 showMore = false
-                                navController.navigate(tab.screen.route) { launchSingleTop = true }
+                                navigate(tab.screen)
                             }
                             .padding(horizontal = 14.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,

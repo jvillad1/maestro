@@ -29,7 +29,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
-import androidx.navigation.NavHostController
 import com.maestro.app.navigation.Screen
 import com.maestro.shared.repository.MaestroRepository
 import com.maestro.app.theme.MaestroColors
@@ -68,7 +67,7 @@ private fun studentColor(students: List<Student>, studentId: String): Color {
 }
 
 @Composable
-fun ClassesScreen(repository: MaestroRepository, navController: NavHostController) {
+fun ClassesScreen(repository: MaestroRepository) {
     val vm = viewModel { ClassesViewModel(repository) }
     val state by vm.state.collectAsStateWithLifecycle()
 
@@ -81,7 +80,7 @@ fun ClassesScreen(repository: MaestroRepository, navController: NavHostControlle
     val focusDate = remember { FocusRequester() }
     val focusTopic = remember { FocusRequester() }
 
-    AppScaffold(Screen.Classes.route, navController, pageTitle = "Clases", breadcrumb = "Agenda",
+    AppScaffold(Screen.Classes, pageTitle = "Clases", breadcrumb = "Agenda",
         subtitle = "${state.classes.size} clases registradas") {
         val compact = LocalWindowWidthClass.current == WindowWidthClass.Compact
         Box(modifier = Modifier.fillMaxSize()) {

@@ -10,7 +10,7 @@ import com.maestro.shared.model.Student
 import com.maestro.shared.model.Task
 
 /**
- * CRUD surface shared by the remote ApiClient (wasm) and the offline-first
+ * CRUD surface shared by the remote MaestroRepositoryImpl (wasm) and the offline-first
  * LocalRepository (Android). Auth stays outside: it is online-only.
  */
 interface MaestroRepository {

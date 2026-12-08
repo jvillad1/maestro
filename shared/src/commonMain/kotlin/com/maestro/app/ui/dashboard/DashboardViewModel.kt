@@ -1,5 +1,7 @@
 package com.maestro.app.ui.dashboard
 
+import com.maestro.shared.time.currentMonth
+import com.maestro.shared.time.todayIsoDate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.maestro.app.dev.USE_MOCK
@@ -62,7 +64,7 @@ class DashboardViewModel(private val repository: MaestroRepository) : ViewModel(
             }
             try {
                 val students = repository.getStudents()
-                val currentMonth = getCurrentMonth()
+                val currentMonth = currentMonth()
                 val classes = repository.getClasses(currentMonth)
                 val events = repository.getEvents()
                 val tasks = repository.getTasks()
@@ -77,7 +79,7 @@ class DashboardViewModel(private val repository: MaestroRepository) : ViewModel(
                 val attendanceRate = if (marked == 0) null
                 else classes.count { it.attendance == Attendance.ASISTIO } * 100 / marked
 
-                val today = getCurrentDate()
+                val today = todayIsoDate()
                 _state.value = DashboardState(
                     students = students,
                     recentClasses = classes.takeLast(4).reversed(),
@@ -128,9 +130,6 @@ class DashboardViewModel(private val repository: MaestroRepository) : ViewModel(
 
     fun nextPhrase() { _state.value = _state.value.copy(currentPhraseIndex = (_state.value.currentPhraseIndex + 1) % PHRASES.size) }
 }
-
-expect fun getCurrentMonth(): String
-expect fun getCurrentDate(): String
 
 data class Phrase(val text: String, val author: String)
 

@@ -5,15 +5,14 @@ agp = "8.7.3"
 # Lo carga el `buildscript` de la raíz; se puede quitar cuando AGP traiga uno igual o más nuevo. Igual que Movi.
 r8 = "8.11.32"
 android-compileSdk = "36"
-# Movi usa 24. Maestro se queda en 26 porque `PlatformTime.android.kt` y `PlatformDate.android.kt` usan
-# `java.time`, que no existe antes de Android 8 sin desugaring.
+# Movi usa 24. Maestro se queda en 26 porque kotlinx-datetime usa `java.time` por debajo en Android, y
+# `java.time` no existe antes de Android 8 sin desugaring.
 android-minSdk = "26"
 android-targetSdk = "36"
 androidx-activityCompose = "1.9.3"
 androidx-core = "1.13.1"
 # Maestro va en Compose Multiplatform 1.9 (Movi en 1.8): la línea 2.9.x de lifecycle es la que le corresponde.
 androidx-lifecycle = "2.9.6"
-navigation-compose = "2.9.2"
 compose-multiplatform = "1.9.3"
 kotlin = "2.2.21"
 kotlinx-coroutines = "1.10.1"
@@ -21,7 +20,8 @@ kotlinx-serialization = "1.7.3"
 ktor = "3.3.1"
 logback = "1.5.38"
 bcrypt = "0.10.2"
-datastore = "1.1.1"
+multiplatform-settings = "1.2.0"
+kotlinx-datetime = "0.6.1"
 sqldelight = "2.0.2"
 exposed = "0.55.0"
 hikaricp = "5.1.0"
@@ -35,17 +35,19 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 androidx-lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
+multiplatform-settings-no-arg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatform-settings" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 
 # Ktor client
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
-ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-android = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 
 # Ktor server

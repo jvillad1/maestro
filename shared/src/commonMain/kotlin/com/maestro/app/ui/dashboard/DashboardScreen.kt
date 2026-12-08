@@ -1,5 +1,6 @@
 package com.maestro.app.ui.dashboard
 
+import com.maestro.shared.time.todayIsoDate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavHostController
+import com.maestro.app.navigation.LocalNavigate
 import com.maestro.app.navigation.Screen
 import com.maestro.shared.repository.MaestroRepository
 import com.maestro.app.theme.MaestroColors
@@ -35,10 +36,10 @@ import com.maestro.shared.model.Task
 @Composable
 fun DashboardScreen(
     repository: MaestroRepository,
-    navController: NavHostController,
     userName: String = ""
 ) {
     val vm = viewModel { DashboardViewModel(repository) }
+    val navigate = LocalNavigate.current
     val state by vm.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
@@ -48,7 +49,7 @@ fun DashboardScreen(
         }
     }
 
-    val today = remember { getCurrentDate() }
+    val today = remember { todayIsoDate() }
     val dateLabel = remember(today) { formatHeaderDate(today) }
 
     val subtitle = remember(state.recentClasses, state.pendingTasks) {
@@ -63,16 +64,15 @@ fun DashboardScreen(
     }
 
     AppScaffold(
-        currentRoute = Screen.Dashboard.route,
-        navController = navController,
+        currentScreen = Screen.Dashboard,
         userName = userName,
         dashboardHeader = {
             MaestroExpansiveHeader(
                 userName = userName,
                 dateLabel = dateLabel,
                 subtitle = subtitle,
-                onNewClass = { navController.navigate(Screen.Classes.route) },
-                onToday = { navController.navigate(Screen.Classes.route) }
+                onNewClass = { navigate(Screen.Classes) },
+                onToday = { navigate(Screen.Classes) }
             )
         }
     ) {
@@ -120,7 +120,7 @@ fun DashboardScreen(
                         DashSectionHeader(
                             "Clases de hoy" + if (state.todayClasses.isNotEmpty()) " · ${state.todayClasses.size}" else "",
                             "Ver agenda ›"
-                        ) { navController.navigate(Screen.Classes.route) }
+                        ) { navigate(Screen.Classes) }
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
@@ -158,7 +158,7 @@ fun DashboardScreen(
                     // Recent classes
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         DashSectionHeader("Clases recientes", "Ver agenda completa ›") {
-                            navController.navigate(Screen.Classes.route)
+                            navigate(Screen.Classes)
                         }
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -192,7 +192,7 @@ fun DashboardScreen(
                     if (state.pendingTasks.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             DashSectionHeader("Tareas pendientes", "Nueva tarea") {
-                                navController.navigate(Screen.Tasks.route)
+                                navigate(Screen.Tasks)
                             }
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
@@ -222,7 +222,7 @@ fun DashboardScreen(
                     if (unpaidStudents.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             DashSectionHeader("Próximos pagos", "Ver todos") {
-                                navController.navigate(Screen.Finances.route)
+                                navigate(Screen.Finances)
                             }
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
