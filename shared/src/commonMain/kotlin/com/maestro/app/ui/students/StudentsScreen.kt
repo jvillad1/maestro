@@ -448,7 +448,7 @@ fun StudentDetailScreen(studentId: String, repository: MaestroRepository) {
 
     LaunchedEffect(studentId) { vm.load(studentId) }
 
-    AppScaffold(Screen.StudentDetail, pageTitle = "Detalle", breadcrumb = "Estudiantes") {
+    AppScaffold(Screen.StudentDetail(studentId), pageTitle = "Detalle", breadcrumb = "Estudiantes") {
         val compact = LocalWindowWidthClass.current == WindowWidthClass.Compact
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(if (compact) 16.dp else 24.dp)) {
             TextButton(onClick = goBack) {
